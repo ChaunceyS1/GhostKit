@@ -42,7 +42,13 @@ typedef enum {
 // ============================================
 typedef enum {
     GhostKitCustomEventNfcDetected,
+    GhostKitCustomEventDropDone,
 } GhostKitCustomEvent;
+
+// Max BadUSB payloads listed from the SD card at once
+#define GHOSTKIT_DROP_MAX_PAYLOADS 24
+#define GHOSTKIT_DROP_NAME_LEN     40
+#define GHOSTKIT_DROP_PATH_LEN     96
 
 // Max number of simultaneously detected NFC protocols we keep around
 #define GHOSTKIT_NFC_MAX_PROTOCOLS 8
@@ -71,6 +77,13 @@ typedef struct {
     NfcScanner* nfc_scanner;
     NfcProtocol detected_protocols[GHOSTKIT_NFC_MAX_PROTOCOLS];
     size_t      detected_protocol_count;
+
+    // GhostDrop BadUSB state
+    FuriThread* drop_thread;
+    char        drop_payload_path[GHOSTKIT_DROP_PATH_LEN];
+    char        drop_payload_name[GHOSTKIT_DROP_NAME_LEN];
+    uint32_t    drop_keystrokes;
+    bool        drop_success;
 } GhostKitApp;
 
 // ============================================
@@ -88,6 +101,7 @@ uint32_t ghostkit_back_to_menu(void* context);
 View* ghost_log_alloc(GhostKitApp* app);
 View* ghost_access_alloc(GhostKitApp* app);
 View* ghost_signal_alloc(GhostKitApp* app);
+View* ghost_drop_alloc(GhostKitApp* app);
 
 // GhostLog write
 void ghost_log_write(
@@ -98,3 +112,6 @@ void ghost_log_write(
 
 // GhostAccess: called on the GUI thread once NfcScanner reports a detection
 void ghost_access_handle_detected(GhostKitApp* app);
+
+// GhostDrop: called on the GUI thread once the injection worker finishes
+void ghost_drop_handle_done(GhostKitApp* app);

@@ -8,18 +8,6 @@
 // leave the menu items unwired (which would crash on selection), each gets a
 // minimal "coming soon" screen so the app stays usable end-to-end.
 // ============================================
-static void ghostkit_stub_draw_drop(Canvas* canvas, void* model) {
-    UNUSED(model);
-    canvas_clear(canvas);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 2, 10, "GhostDrop");
-    canvas_draw_line(canvas, 0, 13, 128, 13);
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 2, 30, "BadUSB launcher");
-    canvas_draw_str(canvas, 2, 42, "Coming soon");
-    canvas_draw_str(canvas, 2, 61, "[Back] Return to menu");
-}
-
 static void ghostkit_stub_draw_ble(Canvas* canvas, void* model) {
     UNUSED(model);
     canvas_clear(canvas);
@@ -115,6 +103,10 @@ static bool ghostkit_custom_event_callback(void* context, uint32_t event) {
         ghost_access_handle_detected(app);
         return true;
     }
+    if(event == GhostKitCustomEventDropDone) {
+        ghost_drop_handle_done(app);
+        return true;
+    }
 
     return false;
 }
@@ -160,7 +152,7 @@ GhostKitApp* ghostkit_app_alloc() {
     app->signal_view = ghost_signal_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewSignal, app->signal_view);
 
-    app->drop_view = ghostkit_stub_alloc(app, ghostkit_stub_draw_drop);
+    app->drop_view = ghost_drop_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewDrop, app->drop_view);
 
     app->log_view = ghost_log_alloc(app);
@@ -193,6 +185,13 @@ GhostKitApp* ghostkit_app_alloc() {
 
 void ghostkit_app_free(GhostKitApp* app) {
     furi_assert(app);
+
+    // Make sure no injection worker is left running
+    if(app->drop_thread) {
+        furi_thread_join(app->drop_thread);
+        furi_thread_free(app->drop_thread);
+        app->drop_thread = NULL;
+    }
 
     // Make sure no scan is left running
     if(app->nfc_scanner) {

@@ -1,0 +1,13 @@
+REM GhostKit demo payload - harmless proof of keystroke injection
+REM Opens Notepad on Windows and types an authorization banner.
+REM For authorized engagements only.
+DEFAULTDELAY 40
+GUI r
+DELAY 500
+STRING notepad
+ENTER
+DELAY 800
+STRING GhostKit authorized test - keystroke injection OK
+ENTER
+STRING Target: _____   Engagement: _____   Date: _____
+ENTER
