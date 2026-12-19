@@ -3,7 +3,7 @@ App(
     name="GhostKit",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="ghostkit_main",
-    requires=["gui", "storage"],
+    requires=["gui", "storage", "bt"],
     stack_size=4 * 1024,
     sources=["*.c"],
     fap_category="Tools",

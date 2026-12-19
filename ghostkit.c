@@ -2,45 +2,6 @@
 #include <string.h>
 
 // ============================================
-// PLACEHOLDER MODULE VIEWS (GhostSignal / GhostDrop / GhostBLE)
-//
-// These modules are not implemented yet (see README roadmap). Rather than
-// leave the menu items unwired (which would crash on selection), each gets a
-// minimal "coming soon" screen so the app stays usable end-to-end.
-// ============================================
-static void ghostkit_stub_draw_ble(Canvas* canvas, void* model) {
-    UNUSED(model);
-    canvas_clear(canvas);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 2, 10, "GhostBLE");
-    canvas_draw_line(canvas, 0, 13, 128, 13);
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 2, 30, "Bluetooth recon");
-    canvas_draw_str(canvas, 2, 42, "Coming soon");
-    canvas_draw_str(canvas, 2, 61, "[Back] Return to menu");
-}
-
-static bool ghostkit_stub_input(InputEvent* event, void* ctx) {
-    GhostKitApp* app = ctx;
-    if(!app) return false;
-
-    if(event->type == InputTypeShort && event->key == InputKeyBack) {
-        view_dispatcher_switch_to_view(app->view_dispatcher, GhostKitViewMainMenu);
-    }
-    return true;
-}
-
-static View* ghostkit_stub_alloc(GhostKitApp* app, ViewDrawCallback draw_callback) {
-    furi_assert(app);
-    View* view = view_alloc();
-    view_set_draw_callback(view, draw_callback);
-    view_set_input_callback(view, ghostkit_stub_input);
-    view_set_context(view, app);
-    view_set_previous_callback(view, ghostkit_back_to_menu);
-    return view;
-}
-
-// ============================================
 // ABOUT DIALOG
 // ============================================
 static void ghostkit_about_result_callback(DialogExResult result, void* context) {
@@ -158,7 +119,7 @@ GhostKitApp* ghostkit_app_alloc() {
     app->log_view = ghost_log_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewLog, app->log_view);
 
-    app->ble_view = ghostkit_stub_alloc(app, ghostkit_stub_draw_ble);
+    app->ble_view = ghost_ble_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewBLE, app->ble_view);
 
     // About dialog

@@ -102,6 +102,7 @@ View* ghost_log_alloc(GhostKitApp* app);
 View* ghost_access_alloc(GhostKitApp* app);
 View* ghost_signal_alloc(GhostKitApp* app);
 View* ghost_drop_alloc(GhostKitApp* app);
+View* ghost_ble_alloc(GhostKitApp* app);
 
 // GhostLog write
 void ghost_log_write(
