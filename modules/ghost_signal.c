@@ -116,7 +116,7 @@ static void ghost_signal_sweep(GhostKitApp* app) {
             "SubGHz carrier present at %s (%s) - RF exposure / sniffable control signal",
             model->best_freq,
             model->best_rssi);
-        ghost_log_write(app, furi_string_get_cstr(title), severity, "T1040");
+        ghost_log_write(app, "GhostSignal", furi_string_get_cstr(title), severity, "T1040");
         furi_string_free(title);
         notification_message(app->notifications, &sequence_single_vibro);
     }

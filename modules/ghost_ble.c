@@ -162,7 +162,7 @@ static bool ghost_ble_input(InputEvent* event, void* ctx) {
                     "Rogue BLE beacon broadcast - spoofed MAC %s, name %s - tests BLE monitoring coverage",
                     model->mac_str,
                     GHOST_BLE_NAME);
-                ghost_log_write(app, furi_string_get_cstr(title), "MEDIUM", "T1200");
+                ghost_log_write(app, "GhostBLE", furi_string_get_cstr(title), "MEDIUM", "T1200");
                 furi_string_free(title);
                 notification_message(app->notifications, &sequence_single_vibro);
                 model->logged = true;

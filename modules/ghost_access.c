@@ -144,7 +144,7 @@ void ghost_access_handle_detected(GhostKitApp* app) {
     FuriString* title = furi_string_alloc();
     furi_string_printf(
         title, "RFID/NFC Card Detected: %s - %s", furi_string_get_cstr(names), note);
-    ghost_log_write(app, furi_string_get_cstr(title), severity, "T1078");
+    ghost_log_write(app, "GhostAccess", furi_string_get_cstr(title), severity, "T1078");
 
     notification_message(app->notifications, &sequence_single_vibro);
 

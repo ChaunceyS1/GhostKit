@@ -273,7 +273,7 @@ void ghost_drop_handle_done(GhostKitApp* app) {
             "BadUSB payload injected: %s (%lu keystrokes) - HID keystroke injection",
             app->drop_payload_name,
             app->drop_keystrokes);
-        ghost_log_write(app, furi_string_get_cstr(title), "HIGH", "T1200");
+        ghost_log_write(app, "GhostDrop", furi_string_get_cstr(title), "HIGH", "T1200");
         furi_string_free(title);
         notification_message(app->notifications, &sequence_single_vibro);
     }

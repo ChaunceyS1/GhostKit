@@ -1,6 +1,21 @@
 #include "../ghostkit.h"
+#include <furi_hal_rtc.h>
+#include <datetime/datetime.h>
+#include <string.h>
 
 #define LOG_PATH "/ext/ghostkit/findings.csv"
+#define LOG_CSV_HEADER "timestamp,module,severity,cvss_base,mitre,finding\n"
+
+// Indicative CVSS v3.1 base-score band per severity label. GhostKit assigns a
+// severity from the actual weakness it observes (e.g. a broken Crypto1 card vs
+// an AES DESFire card); this maps that judgement onto a numeric band so the
+// exported report reads like a real assessment artifact.
+static const char* ghost_log_cvss_for(const char* severity) {
+    if(strcmp(severity, "HIGH") == 0) return "7.5";
+    if(strcmp(severity, "MEDIUM") == 0) return "5.3";
+    if(strcmp(severity, "LOW") == 0) return "3.1";
+    return "0.0";
+}
 
 // ============================================
 // SCREEN DRAW
@@ -36,6 +51,7 @@ static bool ghost_log_input(InputEvent* event, void* ctx) {
     if(event->type == InputTypeShort) {
         if(event->key == InputKeyOk) {
             ghost_log_write(app,
+                "GhostLog",
                 "Test Finding",
                 "HIGH",
                 "T1078");
@@ -64,6 +80,7 @@ static uint32_t ghost_log_back(void* context) {
 // WRITE TO SD CARD
 // ============================================
 void ghost_log_write(GhostKitApp* app,
+                     const char* module,
                      const char* title,
                      const char* severity,
                      const char* mitre) {
@@ -74,14 +91,25 @@ void ghost_log_write(GhostKitApp* app,
         file, LOG_PATH,
         FSAM_WRITE, FSOM_OPEN_APPEND)) {
 
+        // Write the CSV header once, when the file is first created.
+        if(storage_file_size(file) == 0) {
+            storage_file_write(file, LOG_CSV_HEADER, strlen(LOG_CSV_HEADER));
+        }
+
+        DateTime dt;
+        furi_hal_rtc_get_datetime(&dt);
+
         FuriString* line = furi_string_alloc();
+        // timestamp,module,severity,cvss_base,mitre,"finding"
         furi_string_printf(
             line,
-            "%lu,%s,%s,%s\n",
-            app->finding_count++,
-            title,
+            "%04u-%02u-%02uT%02u:%02u:%02u,%s,%s,%s,%s,\"%s\"\n",
+            dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second,
+            module,
             severity,
-            mitre
+            ghost_log_cvss_for(severity),
+            mitre,
+            title
         );
 
         storage_file_write(
@@ -91,6 +119,7 @@ void ghost_log_write(GhostKitApp* app,
         );
 
         furi_string_free(line);
+        app->finding_count++;
     }
 
     storage_file_close(file);

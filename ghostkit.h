@@ -107,6 +107,7 @@ View* ghost_ble_alloc(GhostKitApp* app);
 // GhostLog write
 void ghost_log_write(
     GhostKitApp* app,
+    const char* module,
     const char* title,
     const char* severity,
     const char* mitre);
