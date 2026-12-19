@@ -87,6 +87,7 @@ uint32_t ghostkit_back_to_menu(void* context);
 // Module allocators
 View* ghost_log_alloc(GhostKitApp* app);
 View* ghost_access_alloc(GhostKitApp* app);
+View* ghost_signal_alloc(GhostKitApp* app);
 
 // GhostLog write
 void ghost_log_write(

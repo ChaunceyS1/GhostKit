@@ -8,18 +8,6 @@
 // leave the menu items unwired (which would crash on selection), each gets a
 // minimal "coming soon" screen so the app stays usable end-to-end.
 // ============================================
-static void ghostkit_stub_draw_signal(Canvas* canvas, void* model) {
-    UNUSED(model);
-    canvas_clear(canvas);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 2, 10, "GhostSignal");
-    canvas_draw_line(canvas, 0, 13, 128, 13);
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 2, 30, "SubGHz scanner");
-    canvas_draw_str(canvas, 2, 42, "Coming soon");
-    canvas_draw_str(canvas, 2, 61, "[Back] Return to menu");
-}
-
 static void ghostkit_stub_draw_drop(Canvas* canvas, void* model) {
     UNUSED(model);
     canvas_clear(canvas);
@@ -169,7 +157,7 @@ GhostKitApp* ghostkit_app_alloc() {
     app->access_view = ghost_access_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewAccess, app->access_view);
 
-    app->signal_view = ghostkit_stub_alloc(app, ghostkit_stub_draw_signal);
+    app->signal_view = ghost_signal_alloc(app);
     view_dispatcher_add_view(app->view_dispatcher, GhostKitViewSignal, app->signal_view);
 
     app->drop_view = ghostkit_stub_alloc(app, ghostkit_stub_draw_drop);
