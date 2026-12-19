@@ -1,5 +1,6 @@
 #include "../ghostkit.h"
 #include <furi_hal_subghz.h>
+#include <lib/subghz/devices/cc1101_configs.h>
 #include <string.h>
 
 // ============================================
@@ -56,7 +57,7 @@ static void ghost_signal_sweep(GhostKitApp* app) {
 
     furi_hal_subghz_reset();
     furi_hal_subghz_idle();
-    furi_hal_subghz_load_preset(FuriHalSubGhzPresetOokAsync);
+    furi_hal_subghz_load_custom_preset(subghz_device_cc1101_preset_ook_650khz_async_regs);
 
     for(size_t i = 0; i < GHOST_SIGNAL_FREQ_COUNT; i++) {
         uint32_t freq = ghost_signal_freqs[i];
@@ -141,7 +142,7 @@ static void ghost_signal_draw(Canvas* canvas, void* model_ptr) {
         canvas_draw_str(canvas, 2, 61, "[Back] Return to menu");
     } else if(model->has_result) {
         if(model->signal_found) {
-            char line[40];
+            char line[48];
             canvas_draw_str(canvas, 2, 25, "Carrier detected:");
             snprintf(line, sizeof(line), "%s  %s", model->best_freq, model->best_rssi);
             canvas_draw_str(canvas, 2, 37, line);

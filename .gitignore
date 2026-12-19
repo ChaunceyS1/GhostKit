@@ -1,0 +1,12 @@
+# Build output
+/dist/
+*.fap
+*.elf
+
+# ufbt / IDE
+.vscode/
+.ufbt/
+compile_commands.json
+
+# OS
+.DS_Store
